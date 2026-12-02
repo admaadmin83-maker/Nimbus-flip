@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimbus Flip Phone</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #20232b;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+.phone {
+    width: 330px;
+    background: #343943;
+    border: 5px solid #171a20;
+    border-radius: 30px;
+    padding: 12px;
+    box-shadow: 0 15px 50px #0009;
+}
+
+.screen {
+    height: 310px;
+    background: #a9d9e9;
+    border: 5px solid #111820;
+    border-radius: 15px;
+    overflow: hidden;
+    color: #15232c;
+}
+
+.status {
+    height: 25px;
+    background: #263b49;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 10px;
+    font-size: 11px;
+}
+
+.content {
+    padding: 12px;
+    height: 280px;
+    overflow-y: auto;
+}
+
+.home { text-align: center; }
+
+.time {
+    font-size: 42px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.date { margin-bottom: 25px; }
+
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.app {
+    border: 0;
+    background: #ffffffbb;
+    border-radius: 12px;
+    padding: 12px 3px;
+    color: #172b39;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.app span {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+button { cursor: pointer; }
+
+.back {
+    background: #263b49;
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 15px;
+    margin-top: 10px;
+}
+
+.keypad {
+    margin-top: 15px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+}
+
+.key {
+    height: 43px;
+    border-radius: 20px;
+    border: 2px solid #151920;
+    background: #d6d9df;
+    color: #20232b;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.key:active { background: #8ba9bd; }
+
+.navigation {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.nav {
+    background: #161b22;
+    color: white;
+    border: 0;
+    border-radius: 25px;
+    padding: 12px 20px;
+}
+
+.center {
+    background: #4c9ed0;
+    width: 65px;
+}
+
+.action {
+    width: 45px;
+    height: 32px;
+    border-radius: 15px;
+    border: 0;
+    color: white;
+    background: #20242c;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #627d8d;
+    margin: 5px 0;
+}
+
+.item {
+    background: #ffffffbb;
+    padding: 11px;
+    margin: 7px 0;
+    border-radius: 8px;
+    color: #172b39;
+}
+
+.calculator-display {
+    font-size: 27px;
+    text-align: right;
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+
+.calc-grid button {
+    padding: 13px 3px;
+    border: none;
+    border-radius: 7px;
+    background: white;
+}
+
+.closed-screen {
+    display: none;
+    text-align: center;
+    min-height: 130px;
+    background: #111c29;
+    color: #8be8ff;
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 8px;
+}
+
+.closed-screen .time {
+    font-size: 35px;
+    margin: 5px;
+}
+
+.phone.closed .screen,
+.phone.closed .keypad,
+.phone.closed .navigation {
+    display: none;
+}
+
+.phone.closed .closed-screen {
+    display: block;
+}
+
+.caller-photo {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    margin: 5px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+    background: linear-gradient(135deg, #70b9dc, #283b70);
+    color: white;
+    overflow: hidden;
+}
+
+.caller-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.closed-screen.calling {
+    background: linear-gradient(145deg, #203c65, #101725);
+    color: white;
+    min-height: 210px;
+}
+
+#outsideCall h3,
+#outsideCall p {
+    margin: 4px;
+}
+
+#outsideCall button {
+    background: #d94141;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 20px;
+    margin-top: 8px;
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+
+<body>
+
+<div class="phone" id="phone">
+
+    <div class="closed-screen" id="closedScreen">
+
+        <div id="outsideClock">
+            <div>NIMBUS</div>
+            <div class="time" id="outsideTime">12:00</div>
+            <div id="outsideDate"></div>
+            <p>Phone closed</p>
+        </div>
+
+        <div id="outsideCall" class="hidden">
+            <div class="caller-photo" id="outsidePhoto">👤</div>
+            <h3 id="outsideName">Contact Name</h3>
+            <p id="outsideNumber">Phone Number</p>
+            <p id="outsideStatus">Calling...</p>
+            <button onclick="endCall()">END CALL</button>
+        </div>
+
+    </div>
+
+    <div class="screen">
+        <div class="status">
+            <span>NIMBUS 4G</span>
+            <span>100% ▰</span>
+        </div>
+        <div class="content" id="content"></div>
+    </div>
+
+    <div class="keypad">
+        <button class="key" onclick="press('1')">1</button>
+        <button class="key" onclick="press('2')">2</button>
+        <button class="key" onclick="press('3')">3</button>
+        <button class="key" onclick="press('4')">4</button>
+        <button class="key" onclick="press('5')">5</button>
+        <button class="key" onclick="press('6')">6</button>
+        <button class="key" onclick="press('7')">7</button>
+        <button class="key" onclick="press('8')">8</button>
+        <button class="key" onclick="press('9')">9</button>
+        <button class="key" onclick="press('*')">*</button>
+        <button class="key" onclick="press('0')">0</button>
+        <button class="key" onclick="press('#')">#</button>
+    </div>
+
+    <div class="navigation">
+        <button class="action" onclick="goBack()">BACK</button>
+        <button class="nav" onclick="togglePhone()">FLIP</button>
+        <button class="action" onclick="openHome()">HOME</button>
+    </div>
+
+    <div class="navigation">
+        <button class="nav" onclick="makeCall()">CALL</button>
+        <button class="nav center" onclick="selectApp()">OK</button>
+        <button class="nav" onclick="endCall()">END</button>
+    </div>
+
+</div>
+
+<script>
+
+const content = document.getElementById("content");
+
+let currentApp = "home";
+let phoneClosed = false;
+let number = "";
+let calcValue = "";
+let messages = [];
+let callActive = false;
+let callTimer = null;
+
+let contacts = [
+    {name:"Alex",number:"01700000001",photo:""},
+    {name:"Sam",number:"01700000002",photo:""},
+    {name:"Nimbus Support",number:"01700000003",photo:""}
+];
+
+function openHome() {
+    currentApp = "home";
+
+    content.innerHTML = `
+        <div class="home">
+            <div class="time" id="homeTime"></div>
+            <div class="date" id="homeDate"></div>
+            <h3>NIMBUS PHONE</h3>
+
+            <div class="app-grid">
+                <button class="app" onclick="openApp('dialer')"><span>☎</span>Dialer</button>
+                <button class="app" onclick="openApp('contacts')"><span>👤</span>Contacts</button>
+                <button class="app" onclick="openApp('messages')"><span>✉</span>Messages</button>
+                <button class="app" onclick="openApp('calculator')"><span>🔢</span>Calculator</button>
+                <button class="app" onclick="openApp('clock')"><span>◷</span>Clock</button>
+                <button class="app" onclick="openApp('settings')"><span>⚙</span>Settings</button>
+            </div>
+        </div>
+    `;
+
+    updateClock();
+}
+
+function openApp(app) {
+    currentApp = app;
+
+    if(app === "dialer") {
+        number = "";
+        showDialer();
+    }
+
+    if(app === "contacts") showContacts();
+    if(app === "messages") showMessages();
+
+    if(app === "calculator") {
+        calcValue = "";
+        showCalculator();
+    }
+
+    if(app === "clock") showClock();
+    if(app === "settings") showSettings();
+}
+
+function showDialer() {
+    content.innerHTML = `
+        <h3>Phone Dialer</h3>
+        <input id="dialNumber" placeholder="Enter phone number"
+        value="${escapeHTML(number)}">
+        <button class="back" onclick="makeCall()">Call</button>
+        <button class="back" onclick="clearNumber()">Clear</button>
+        <button class="back" onclick="openHome()">Home</button>
+    `;
+
+    document.getElementById("dialNumber").addEventListener(
+        "input", e => number = e.target.value
+    );
+}
+
+function clearNumber() {
+    number = "";
+    showDialer();
+}
+
+function showContacts() {
+    content.innerHTML = `
+        <h3>Contacts</h3>
+        <button class="back" onclick="addContact()">+ Add Contact</button>
+
+        ${contacts.map((c,i) => `
+            <div class="item">
+                <b>${escapeHTML(c.name)}</b><br>
+                ${escapeHTML(c.number)}<br>
+                <button class="back" onclick="callContact('${i}')">Call</button>
+            </div>
+        `).join("")}
+
+        <button class="back" onclick="openHome()">Back</button>
+    `;
+}
+
+function addContact() {
+    const name = prompt("Contact name?");
+    if(!name) return;
+
+    const phone = prompt("Phone number?");
+    if(!phone) return;
+
+    const photo = prompt("Enter an image URL (optional):") || "";
+
+    contacts.push({name,number:phone,photo});
+    showContacts();
+}
+
+function callContact(index) {
+    const contact = contacts[Number(index)];
+    if(!contact) return;
+    number = contact.number;
+    makeCall(contact);
+}
+
+function showMessages() {
+    content.innerHTML = `
+        <h3>Messages</h3>
+
+        ${messages.map(m => `
+            <div class="item">
+                <b>${escapeHTML(m.name)}</b><br>
+                ${escapeHTML(m.text)}
+            </div>
+        `).join("")}
+
+        <input id="messageName" placeholder="Contact name">
+        <input id="messageText" placeholder="Write message">
+
+        <button class="back" onclick="sendMessage()">Send</button>
+        <button class="back" onclick="openHome()">Back</button>
+    `;
+}
+
+function sendMessage() {
+    const nameInput = document.getElementById("messageName");
+    const textInput = document.getElementById("messageText");
+    const name = nameInput.value.trim();
+    const text = textInput.value.trim();
+
+    if(!name || !text) {
+        alert("Enter a contact name and a message.");
+        return;
+    }
+
+    messages.unshift({name, text});
+    showMessages();
+}
+
+function showCalculator() {
+    content.innerHTML = `
+        <h3>Calculator</h3>
+        <div class="calculator-display" id="calcDisplay">${escapeHTML(calcValue || "0")}</div>
+        <div class="calc-grid">
+            <button onclick="calcPress('7')">7</button>
+            <button onclick="calcPress('8')">8</button>
+            <button onclick="calcPress('9')">9</button>
+            <button onclick="calcPress('/')">÷</button>
+            <button onclick="calcPress('4')">4</button>
+            <button onclick="calcPress('5')">5</button>
+            <button onclick="calcPress('6')">6</button>
+            <button onclick="calcPress('*')">×</button>
+            <button onclick="calcPress('1')">1</button>
+            <button onclick="calcPress('2')">2</button>
+            <button onclick="calcPress('3')">3</button>
+            <button onclick="calcPress('-')">−</button>
+            <button onclick="calcPress('C')">C</button>
+            <button onclick="calcPress('0')">0</button>
+            <button onclick="calcPress('=')">=</button>
+            <button onclick="calcPress('+')">+</button>
+        </div>
+        <button class="back" onclick="openHome()">Back</button>
+    `;
+}
+
+function calcPress(value) {
+    if(value === "C") {
+        calcValue = "";
+    } else if(value === "=") {
+        try {
+            if(!/^[0-9+\-*/().\s]+$/.test(calcValue)) throw new Error("Invalid input");
+            const result = Function('"use strict"; return (' + calcValue + ')')();
+            if(!Number.isFinite(result)) throw new Error("Invalid result");
+            calcValue = String(result);
+        } catch {
+            calcValue = "Error";
+        }
+    } else if(calcValue === "Error") {
+        calcValue = value;
+    } else {
+        calcValue += value;
+    }
+    showCalculator();
+}
+
+function showClock() {
+    const now = new Date();
+    content.innerHTML = `
+        <h3>Clock</h3>
+        <div class="item"><b>${now.toLocaleTimeString()}</b><br>${now.toLocaleDateString(undefined, {weekday:"long", year:"numeric", month:"long", day:"numeric"})}</div>
+        <button class="back" onclick="openHome()">Back</button>
+    `;
+}
+
+function showSettings() {
+    content.innerHTML = `
+        <h3>Settings</h3>
+        <div class="item">Network: Nimbus 4G</div>
+        <div class="item">Battery: 100%</div>
+        <div class="item">Flip the phone to use the outside display.</div>
+        <button class="back" onclick="togglePhone()">${phoneClosed ? "Open phone" : "Close phone"}</button>
+        <button class="back" onclick="openHome()">Back</button>
+    `;
+}
+
+function updateClock() {
+    const now = new Date();
+    const time = now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    const date = now.toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"});
+    const homeTime = document.getElementById("homeTime");
+    const homeDate = document.getElementById("homeDate");
+    if(homeTime) homeTime.textContent = time;
+    if(homeDate) homeDate.textContent = date;
+    document.getElementById("outsideTime").textContent = time;
+    document.getElementById("outsideDate").textContent = date;
+}
+
+function press(value) {
+    if(phoneClosed) return;
+    if(currentApp === "dialer") {
+        number += value;
+        const dialInput = document.getElementById("dialNumber");
+        if(dialInput) dialInput.value = number;
+    } else if(currentApp === "calculator") {
+        calcPress(value);
+    } else if(currentApp === "home") {
+        openApp("dialer");
+        number = value;
+        const dialInput = document.getElementById("dialNumber");
+        if(dialInput) dialInput.value = number;
+    }
+}
+
+function makeCall(contact = null) {
+    if(!number.trim()) {
+        alert("Enter a phone number first.");
+        return;
+    }
+
+    const match = contact || contacts.find(c => c.number === number);
+    const name = match ? match.name : "Unknown number";
+    const photo = match ? match.photo : "";
+
+    callActive = true;
+    document.getElementById("outsideClock").classList.add("hidden");
+    document.getElementById("outsideCall").classList.remove("hidden");
+    document.getElementById("closedScreen").classList.add("calling");
+    document.getElementById("outsideName").textContent = name;
+    document.getElementById("outsideNumber").textContent = number;
+    document.getElementById("outsideStatus").textContent = "Calling...";
+
+    const photoElement = document.getElementById("outsidePhoto");
+    photoElement.textContent = "👤";
+    if(photo && /^https?:\/\//i.test(photo)) {
+        const image = document.createElement("img");
+        image.src = photo;
+        image.alt = "";
+        image.onerror = () => { photoElement.textContent = "👤"; };
+        photoElement.replaceChildren(image);
+    }
+
+    if(phoneClosed) {
+        document.getElementById("phone").classList.add("closed");
+    } else {
+        alert(`Calling ${name} (${number})...`);
+    }
+
+    clearTimeout(callTimer);
+    callTimer = setTimeout(() => {
+        if(callActive) document.getElementById("outsideStatus").textContent = "Call in progress";
+    }, 1800);
+}
+
+function endCall() {
+    callActive = false;
+    clearTimeout(callTimer);
+    document.getElementById("outsideCall").classList.add("hidden");
+    document.getElementById("outsideClock").classList.remove("hidden");
+    document.getElementById("closedScreen").classList.remove("calling");
+    document.getElementById("phone").classList.toggle("closed", phoneClosed);
+}
+
+function togglePhone() {
+    phoneClosed = !phoneClosed;
+    document.getElementById("phone").classList.toggle("closed", phoneClosed && !callActive);
+    updateClock();
+    if(currentApp === "settings" && !phoneClosed) showSettings();
+}
+
+function goBack() {
+    if(currentApp !== "home") openHome();
+    else if(phoneClosed) togglePhone();
+}
+
+function selectApp() {
+    if(currentApp === "home") openApp("dialer");
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"
+    })[character]);
+}
+
+openHome();
+updateClock();
+setInterval(updateClock, 1000);
+
+</script>
+</body>
+</html>
